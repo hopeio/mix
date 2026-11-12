@@ -23,10 +23,10 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/grpclog"
-	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/health"
 	healthgrpc "google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/reflection"
 	"google.golang.org/grpc/stats"
 	"google.golang.org/grpc/stats/opentelemetry"
@@ -40,17 +40,13 @@ const (
 	HeaderGrpcMessage  = "Grpc-Message"
 )
 
-
 type GRPCStatus interface {
 	GRPCStatus() *status.Status
 }
 
-var grpcLoggerOnce sync.Once
-
 func (s *Server) grpcHandler() *grpc.Server {
-	grpcLoggerOnce.Do(func() {
-		grpclog.SetLoggerV2(zapgrpc.NewLogger(log.NoCallerLogger().With(zap.String("server", "grpc")).Logger))
-	})
+	grpclog.SetLoggerV2(zapgrpc.NewLogger(log.NoCallerLogger().With(zap.String("component", "grpc")).Logger))
+
 	if s.GrpcHandler != nil {
 		var stream []grpc.StreamServerInterceptor
 		var unary []grpc.UnaryServerInterceptor

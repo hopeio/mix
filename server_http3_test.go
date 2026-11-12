@@ -76,6 +76,6 @@ func TestPrepareHTTP3DisabledStaysDisabled(t *testing.T) {
 		t.Fatal("preparation only ever disables, never enables")
 	}
 	if s.HTTP3.CertFile != "" || s.HTTP3.Addr != "" {
-		t.Fatalf("work done on a disabled listener: %+v", s.HTTP3)
+		t.Fatalf("work done on a disabled listener: cert=%q addr=%q", s.HTTP3.CertFile, s.HTTP3.Addr)
 	}
 }

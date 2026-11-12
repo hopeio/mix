@@ -35,7 +35,7 @@ func TestWithHTTP3(t *testing.T) {
 		h3.Addr = ":8443"
 	}))
 	if !s.HTTP3.Enabled || s.HTTP3.Addr != ":8443" {
-		t.Fatalf("HTTP3=%+v", s.HTTP3)
+		t.Fatalf("HTTP3 enabled=%v addr=%q", s.HTTP3.Enabled, s.HTTP3.Addr)
 	}
 }
 
