@@ -275,7 +275,36 @@ func (s RequestSource) Path() kvstruct.Getter {
 }
 
 func (s RequestSource) Query() kvstruct.ValuesGetter {
-	return (kvstruct.KVsSource)(s.URL.Query())
+	return parseQueryValues(s.URL.RawQuery)
+}
+
+// parseQueryValues has an allocation-light path for the common query shape
+// that contains no percent escapes, plus signs or semicolons. In that case
+// net/url.QueryUnescape is an identity operation, so the result is identical
+// to url.ParseQuery while avoiding its intermediate []string split.
+func parseQueryValues(raw string) kvstruct.KVsSource {
+	if raw == "" {
+		return kvstruct.KVsSource{}
+	}
+	if strings.ContainsAny(raw, "%;+") {
+		values, _ := url.ParseQuery(raw)
+		return kvstruct.KVsSource(values)
+	}
+	values := make(kvstruct.KVsSource, strings.Count(raw, "&")+1)
+	for raw != "" {
+		var part string
+		if i := strings.IndexByte(raw, '&'); i >= 0 {
+			part, raw = raw[:i], raw[i+1:]
+		} else {
+			part, raw = raw, ""
+		}
+		if part == "" {
+			continue
+		}
+		key, value, _ := strings.Cut(part, "=")
+		values[key] = append(values[key], value)
+	}
+	return values
 }
 
 func (s RequestSource) Header() kvstruct.ValuesGetter {

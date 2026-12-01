@@ -20,7 +20,6 @@ import (
 
 	iox "github.com/hopeio/gox/io"
 	httpx "github.com/hopeio/gox/net/http"
-	strings "github.com/hopeio/gox/strings"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protowire"
@@ -511,7 +510,11 @@ func RespondStream(ctx context.Context, w http.ResponseWriter, dataSource iter.S
 type SSEData string
 
 func (data SSEData) WriteTo(w io.Writer) (int64, error) {
-	n, err := w.Write(strings.ToBytes(fmt.Sprintf("data: %s\n\n", data)))
+	buf := make([]byte, 0, len(data)+8)
+	buf = append(buf, "data: "...)
+	buf = append(buf, data...)
+	buf = append(buf, '\n', '\n')
+	n, err := w.Write(buf)
 	return int64(n), err
 }
 func (data SSEData) Close() error {
