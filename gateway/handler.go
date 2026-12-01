@@ -60,7 +60,7 @@ func ServerSideStreamCall[Req, Resp any, ReqPtr mix.ProtoMessage[Req], RespPtr m
 	})
 }
 
-func ClientSideStreamCall[Req, Resp any, ReqPtr mix.ProtoMessage[Req], RespPtr mix.ProtoMessage[Resp], S mix.ClientSideStream[Req, Resp, ReqPtr, RespPtr] ](gprcHanlder mix.ClientSideStreamHandler[Req, Resp, ReqPtr, RespPtr, S]) http.Handler {
+func ClientSideStreamCall[Req, Resp any, ReqPtr mix.ProtoMessage[Req], RespPtr mix.ProtoMessage[Resp], S mix.ClientSideStream[Req, Resp, ReqPtr, RespPtr]](gprcHanlder mix.ClientSideStreamHandler[Req, Resp, ReqPtr, RespPtr, S]) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		stream := NewServerStream[Req, Resp, ReqPtr, RespPtr](w, r)
 		stream.forClientRecv()
@@ -98,7 +98,8 @@ func BidiStreamCall[Req, Resp any, ReqPtr mix.ProtoMessage[Req], RespPtr mix.Pro
 func NewMetadataContext(ctx context.Context, header http.Header) context.Context {
 	md := make(metadata.MD, len(header))
 	for k, vals := range header {
-		md[strings.ToLower(k)] = append(md[strings.ToLower(k)], vals...)
+		key := strings.ToLower(k)
+		md[key] = append(md[key], vals...)
 	}
 	return metadata.NewIncomingContext(ctx, md)
 }
