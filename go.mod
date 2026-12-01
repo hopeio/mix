@@ -8,7 +8,7 @@ require (
 	github.com/gofiber/fiber/v3 v3.7.0
 	github.com/grafana/otel-profiling-go v0.7.0
 	github.com/grafana/pyroscope-go v1.5.0
-	github.com/hopeio/gox v1.12.1-0.20261201041739-42684a278f51
+	github.com/hopeio/gox v1.12.1-0.20261201062558-84562bda2117
 	github.com/quic-go/quic-go v0.65.0
 	github.com/quic-go/webtransport-go v0.13.0
 	github.com/rs/cors v1.11.1
